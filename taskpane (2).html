@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BidMaster AI v2</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════ DESIGN TOKENS ═══════ */
+:root{
+  --c0:#f9f7f4;       /* bg paper */
+  --c1:#ffffff;       /* surface */
+  --c2:#f3f1ed;       /* surface alt */
+  --c3:#e8e5df;       /* border */
+  --c4:#c8c3b8;       /* border strong */
+  --ink:#1a1814;      /* text primary */
+  --ink2:#4a4640;     /* text secondary */
+  --ink3:#8a857e;     /* text muted */
+  --blue:#1a56db;     /* primary */
+  --blue2:#2563eb;
+  --blue-l:#dbeafe;
+  --blue-t:rgba(26,86,219,.1);
+  --green:#15803d;
+  --green-l:#dcfce7;
+  --amber:#b45309;
+  --amber-l:#fef3c7;
+  --red:#be123c;
+  --red-l:#ffe4e6;
+  --r:6px;
+  --rl:10px;
+  --rxl:14px;
+  --shadow:0 1px 4px rgba(26,24,20,.08),0 0 1px rgba(26,24,20,.06);
+  --shadow2:0 4px 16px rgba(26,24,20,.10),0 1px 4px rgba(26,24,20,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--c0);color:var(--ink);font-family:'Manrope',sans-serif;font-size:13px;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--c2)}
+::-webkit-scrollbar-thumb{background:var(--c4);border-radius:4px}
+
+/* ═══════ HEADER ═══════ */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--c1);
+  border-bottom:1px solid var(--c3);flex-shrink:0;
+  box-shadow:var(--shadow);
+}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-mark{
+  width:28px;height:28px;border-radius:7px;
+  background:var(--blue);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:#fff;
+  box-shadow:0 2px 8px rgba(26,86,219,.3);
+}
+.logo-name{
+  font-family:'Playfair Display',serif;
+  font-size:14px;font-weight:700;
+  color:var(--ink);letter-spacing:-.01em;
+}
+.logo-name span{color:var(--blue)}
+.header-right{display:flex;align-items:center;gap:8px}
+
+/* Language toggle */
+.lang-sw{
+  display:flex;background:var(--c2);border:1px solid var(--c3);
+  border-radius:5px;overflow:hidden;
+}
+.lng{
+  padding:3px 9px;font-size:10px;font-weight:700;letter-spacing:.04em;
+  color:var(--ink3);border:none;background:transparent;cursor:pointer;
+  transition:all .12s;
+}
+.lng.on{background:var(--blue);color:#fff}
+
+/* API key status */
+.api-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--c4);transition:background .3s;
+}
+.api-dot.ok{background:var(--green);box-shadow:0 0 5px rgba(21,128,61,.4)}
+
+/* ═══════ TABS ═══════ */
+.tabs{
+  display:flex;background:var(--c1);
+  border-bottom:1px solid var(--c3);flex-shrink:0;
+  overflow-x:auto;scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.t{
+  flex:none;padding:9px 12px 8px;
+  font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--ink3);cursor:pointer;white-space:nowrap;
+  border-bottom:2px solid transparent;transition:all .12s;user-select:none;
+}
+.t:hover{color:var(--ink)}
+.t.on{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* ═══════ SCROLL AREA ═══════ */
+.scroll{flex:1;overflow-y:auto;padding:12px 12px 24px;display:flex;flex-direction:column;gap:10px}
+.pane{display:none;flex-direction:column;gap:10px}
+.pane.on{display:flex}
+
+/* ═══════ CARD ═══════ */
+.card{background:var(--c1);border:1px solid var(--c3);border-radius:var(--rxl);overflow:hidden;box-shadow:var(--shadow)}
+.ch{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 13px;background:var(--c2);border-bottom:1px solid var(--c3);
+}
+.ch-title{
+  font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink3);display:flex;align-items:center;gap:6px;
+}
+.ch-title b{font-size:13px}
+.cb{padding:12px 13px}
+
+/* ═══════ FORM ═══════ */
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+input[type=text],input[type=password],select,textarea{
+  width:100%;padding:8px 10px;
+  background:var(--c2);border:1px solid var(--c3);border-radius:var(--r);
+  color:var(--ink);font-family:'Manrope',sans-serif;font-size:12px;
+  transition:border-color .12s,box-shadow .12s;
+}
+input[type=password]{letter-spacing:.1em}
+select{
+  appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238a857e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;padding-right:26px;
+}
+select option{background:var(--c1)}
+textarea{resize:none;line-height:1.55}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px var(--blue-t);
+}
+input::placeholder,textarea::placeholder{color:var(--ink3)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+
+/* ═══════ API KEY INPUT ═══════ */
+.api-wrap{
+  display:flex;align-items:center;gap:6px;
+  background:var(--c2);border:1px solid var(--c3);border-radius:var(--r);
+  padding:2px 6px 2px 10px;transition:border-color .12s,box-shadow .12s;
+}
+.api-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-t)}
+.api-input{
+  flex:1;background:transparent;border:none;padding:6px 0;
+  color:var(--ink);font-family:'Manrope',sans-serif;font-size:12px;
+  letter-spacing:.1em;
+}
+.api-input:focus{outline:none}
+.api-eye{
+  background:none;border:none;cursor:pointer;
+  color:var(--ink3);font-size:14px;padding:2px 4px;
+  transition:color .12s;flex-shrink:0;
+}
+.api-eye:hover{color:var(--blue)}
+.api-info{
+  font-size:10px;color:var(--ink3);
+  background:var(--blue-l);border-radius:4px;
+  padding:5px 9px;line-height:1.4;
+}
+.api-info a{color:var(--blue);font-weight:600}
+
+/* ═══════ MODEL PILLS ═══════ */
+.model-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.mp{
+  display:flex;flex-direction:column;gap:2px;
+  padding:8px 10px;background:var(--c2);border:1px solid var(--c3);
+  border-radius:var(--r);cursor:pointer;transition:all .12s;
+  position:relative;overflow:hidden;
+}
+.mp:hover{border-color:var(--blue)}
+.mp.sel{border-color:var(--blue);background:var(--blue-t)}
+.mp input{position:absolute;opacity:0;pointer-events:none}
+.mp-name{font-size:11px;font-weight:700;color:var(--ink)}
+.mp-desc{font-size:9px;color:var(--ink3);line-height:1.3}
+.mp-badge{
+  position:absolute;top:5px;right:5px;
+  font-size:8px;font-weight:700;padding:1px 5px;
+  border-radius:10px;background:var(--green-l);color:var(--green);
+  letter-spacing:.04em;
+}
+
+/* ═══════ CHECKBOXES ═══════ */
+.ck-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ck{
+  display:flex;align-items:center;gap:7px;padding:7px 9px;
+  background:var(--c2);border:1px solid var(--c3);border-radius:var(--r);
+  cursor:pointer;transition:all .12s;user-select:none;
+}
+.ck:hover{border-color:var(--blue)}
+.ck.on{border-color:var(--blue);background:var(--blue-t)}
+.ck input{accent-color:var(--blue);width:12px;height:12px;flex-shrink:0;cursor:pointer}
+.ck label{font-size:11px;font-weight:500;cursor:pointer}
+
+/* ═══════ BUTTONS ═══════ */
+.btn{
+  width:100%;padding:11px;border:none;border-radius:var(--r);
+  font-family:'Manrope',sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:.03em;cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue2);box-shadow:0 4px 14px rgba(26,86,219,.3);transform:translateY(-1px)}
+.btn-primary:active{transform:none}
+.btn-primary:disabled{background:var(--c4);color:var(--ink3);cursor:not-allowed;box-shadow:none;transform:none}
+.btn-ghost{background:var(--c2);color:var(--ink);border:1px solid var(--c3)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn-sm{
+  padding:5px 10px;font-size:10px;font-weight:700;
+  border:1px solid var(--c3);border-radius:5px;
+  background:var(--c2);color:var(--ink2);
+  cursor:pointer;transition:all .12s;white-space:nowrap;
+}
+.btn-sm:hover{border-color:var(--blue);color:var(--blue)}
+.btn-sm.accent{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-sm.accent:hover{background:var(--blue2)}
+.icon-btn{
+  width:26px;height:26px;border-radius:5px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--c2);border:1px solid var(--c3);
+  cursor:pointer;font-size:12px;transition:all .12s;flex-shrink:0;
+}
+.icon-btn:hover{border-color:var(--blue);background:var(--blue-t)}
+
+/* ═══════ DIVIDER LABEL ═══════ */
+.dvr{
+  display:flex;align-items:center;gap:7px;
+  font-size:9px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);
+}
+.dvr::before,.dvr::after{content:'';flex:1;height:1px;background:var(--c3)}
+
+/* ═══════ SCORE WIDGET ═══════ */
+.score-ring-wrap{display:flex;align-items:center;gap:14px;padding:2px 0}
+.score-ring{
+  width:56px;height:56px;flex-shrink:0;
+  position:relative;display:flex;align-items:center;justify-content:center;
+}
+.score-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.sr-bg{stroke:var(--c3);stroke-width:4;fill:none}
+.sr-fg{stroke-width:4;fill:none;stroke-linecap:round;transition:stroke-dasharray .9s cubic-bezier(.4,0,.2,1)}
+.score-num{font-size:17px;font-weight:800;position:relative;z-index:1;line-height:1}
+.score-info{flex:1}
+.score-lbl{font-size:11px;font-weight:700}
+.score-sub{font-size:10px;color:var(--ink3);margin-top:3px;line-height:1.4}
+
+/* ═══════ SECTION CARDS ═══════ */
+.sec-item{
+  border:1px solid var(--c3);border-radius:var(--r);
+  overflow:hidden;background:var(--c1);transition:box-shadow .12s;
+}
+.sec-item:hover{box-shadow:var(--shadow2)}
+.si-head{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;
+  cursor:pointer;transition:background .1s;
+}
+.si-head:hover{background:var(--c2)}
+.si-badge{
+  width:18px;height:18px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;flex-shrink:0;
+}
+.si-badge.done{background:var(--green-l);color:var(--green)}
+.si-badge.pend{background:var(--amber-l);color:var(--amber)}
+.si-name{flex:1;font-size:12px;font-weight:600}
+.si-wc{font-size:10px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.si-body{display:none;padding:10px 12px 12px;border-top:1px solid var(--c3)}
+.si-body.open{display:block}
+.si-body textarea{font-size:11px;min-height:80px;line-height:1.6;background:var(--c0)}
+.si-actions{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+
+/* ═══════ COMPLIANCE ═══════ */
+.cmp-row{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:7px 0;border-bottom:1px solid var(--c3);
+}
+.cmp-row:last-child{border-bottom:none}
+.cmp-ico{
+  width:17px;height:17px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;flex-shrink:0;margin-top:1px;
+}
+.cmp-ico.ok{background:var(--green-l);color:var(--green)}
+.cmp-ico.warn{background:var(--amber-l);color:var(--amber)}
+.cmp-ico.fail{background:var(--red-l);color:var(--red)}
+.cmp-info{flex:1}
+.cmp-req{font-size:12px;font-weight:600}
+.cmp-note{font-size:10px;color:var(--ink3);margin-top:2px;line-height:1.3}
+.cmp-tag{
+  font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;
+  flex-shrink:0;white-space:nowrap;letter-spacing:.04em;
+}
+.cmp-tag.ok{background:var(--green-l);color:var(--green)}
+.cmp-tag.warn{background:var(--amber-l);color:var(--amber)}
+.cmp-tag.fail{background:var(--red-l);color:var(--red)}
+
+/* ═══════ KW TAGS ═══════ */
+.tags-box{display:flex;flex-wrap:wrap;gap:5px}
+.kw{
+  padding:3px 9px;border-radius:20px;
+  font-size:10px;font-weight:700;border:1px solid;cursor:default;
+}
+.kw.h{border-color:rgba(190,18,60,.3);color:var(--red);background:var(--red-l)}
+.kw.m{border-color:rgba(180,83,9,.3);color:var(--amber);background:var(--amber-l)}
+.kw.l{border-color:rgba(21,128,61,.3);color:var(--green);background:var(--green-l)}
+
+/* ═══════ PROGRESS ═══════ */
+.prog-track{height:4px;background:var(--c3);border-radius:4px;overflow:hidden;margin-top:5px}
+.prog-fill{height:100%;border-radius:4px;background:var(--blue);transition:width .7s ease}
+.prog-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--ink3);margin-top:3px}
+
+/* ═══════ CHAT ═══════ */
+.chat-log{display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;padding-bottom:4px}
+.msg{display:flex;gap:7px;align-items:flex-start;animation:su .2s ease}
+@keyframes su{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.av{
+  width:20px;height:20px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;
+}
+.msg.ai .av{background:var(--blue);color:#fff}
+.msg.user .av{background:var(--c3);color:var(--ink3)}
+.bub{padding:7px 10px;border-radius:var(--r);font-size:11px;line-height:1.55;max-width:calc(100% - 28px)}
+.msg.ai .bub{background:var(--c2);border:1px solid var(--c3)}
+.msg.user .bub{background:var(--blue);color:#fff}
+.chat-bar{display:flex;gap:5px;align-items:flex-end;border-top:1px solid var(--c3);padding-top:8px}
+.chat-in{
+  flex:1;background:var(--c2);border:1px solid var(--c3);border-radius:var(--r);
+  padding:7px 9px;font-family:'Manrope',sans-serif;font-size:11px;color:var(--ink);
+  resize:none;min-height:33px;max-height:72px;transition:border-color .12s;
+}
+.chat-in:focus{outline:none;border-color:var(--blue)}
+.send-btn{
+  width:33px;height:33px;flex-shrink:0;background:var(--blue);
+  border:none;border-radius:var(--r);color:#fff;font-size:14px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.send-btn:hover{background:var(--blue2)}
+.send-btn:disabled{background:var(--c4);cursor:not-allowed}
+
+/* ═══════ STATS ROW ═══════ */
+.stats{display:flex;gap:6px}
+.stat{flex:1;background:var(--c1);border:1px solid var(--c3);border-radius:var(--r);padding:8px 10px;text-align:center}
+.stat-n{font-size:19px;font-weight:800;line-height:1;display:block}
+.stat-l{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.stat.a .stat-n{color:var(--blue)}
+.stat.b .stat-n{color:var(--green)}
+.stat.c .stat-n{color:var(--amber)}
+
+/* ═══════ SETTINGS TOGGLE ═══════ */
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--c3)}
+.set-row:last-child{border-bottom:none}
+.set-lbl{font-size:12px;font-weight:600}
+.set-sub{font-size:10px;color:var(--ink3);margin-top:1px}
+.tog{
+  width:31px;height:17px;background:var(--c3);border:none;
+  border-radius:20px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;
+}
+.tog.on{background:var(--green)}
+.tog::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:13px;height:13px;background:#fff;border-radius:50%;
+  transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.tog.on::after{left:16px}
+
+/* ═══════ HISTORY ITEM ═══════ */
+.hist{
+  display:flex;align-items:center;gap:9px;
+  background:var(--c1);border:1px solid var(--c3);
+  border-radius:var(--r);padding:9px 12px;cursor:pointer;
+  transition:box-shadow .12s;
+}
+.hist:hover{box-shadow:var(--shadow2);border-color:var(--c4)}
+.hist-ico{font-size:18px;flex-shrink:0}
+.hist-info{flex:1;min-width:0}
+.hist-n{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-d{font-size:10px;color:var(--ink3)}
+.hist-sc{
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;
+  background:var(--green-l);color:var(--green);
+}
+.hist-sc.mid{background:var(--amber-l);color:var(--amber)}
+
+/* ═══════ EMPTY STATE ═══════ */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 16px;gap:7px;color:var(--ink3)}
+.empty-ic{font-size:28px;opacity:.3}
+.empty-t{font-size:13px;font-weight:700;color:var(--ink);opacity:.5}
+.empty-s{font-size:11px;line-height:1.5;max-width:190px}
+
+/* ═══════ LOADING ═══════ */
+.overlay{
+  display:none;position:fixed;inset:0;z-index:100;
+  background:rgba(249,247,244,.92);backdrop-filter:blur(3px);
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;
+}
+.overlay.on{display:flex}
+.spinner{
+  width:36px;height:36px;
+  border:3px solid var(--c3);
+  border-top-color:var(--blue);
+  border-radius:50%;animation:sp .7s linear infinite;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ov-t{font-family:'Playfair Display',serif;font-size:16px;color:var(--ink);text-align:center}
+.ov-s{font-size:10px;color:var(--ink3);text-align:center;max-width:180px;line-height:1.5}
+
+/* ═══════ TOAST ═══════ */
+.toast{
+  position:fixed;bottom:12px;left:50%;
+  transform:translateX(-50%) translateY(60px);
+  background:var(--ink);color:#fff;
+  font-size:11px;font-weight:600;padding:7px 16px;border-radius:20px;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  z-index:200;white-space:nowrap;pointer-events:none;
+  box-shadow:var(--shadow2);
+}
+.toast.on{transform:translateX(-50%) translateY(0)}
+
+/* ═══════ MARKET DATA BOX ═══════ */
+.mkt-box{
+  background:linear-gradient(135deg,var(--blue-t),var(--c2));
+  border:1px solid rgba(26,86,219,.2);border-radius:var(--r);
+  padding:10px 12px;font-size:11px;line-height:1.5;color:var(--ink2);
+}
+.mkt-box strong{color:var(--blue);font-weight:700}
+
+/* ═══════ STEP INDICATOR ═══════ */
+.steps{display:flex;align-items:flex-start;gap:0;margin-bottom:6px}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+.step::after{
+  content:'';position:absolute;top:9px;left:50%;
+  width:100%;height:1px;background:var(--c3);
+}
+.step:last-child::after{display:none}
+.step-dot{
+  width:19px;height:19px;border-radius:50%;z-index:1;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;
+  border:2px solid var(--c3);background:var(--c0);color:var(--ink3);
+  transition:all .2s;
+}
+.step.done .step-dot{background:var(--blue);border-color:var(--blue);color:#fff}
+.step.cur .step-dot{border-color:var(--blue);color:var(--blue);background:var(--c0)}
+.step-lbl{font-size:8px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin-top:3px}
+.step.done .step-lbl,.step.cur .step-lbl{color:var(--blue)}
+
+/* ═══════ USAGE METER ═══════ */
+.use-bar{background:var(--c3);height:4px;border-radius:4px;overflow:hidden;margin-top:5px}
+.use-fill{height:100%;background:var(--blue);border-radius:4px;width:24%}
+</style>
+</head>
+<body>
+
+<!-- ════════ HEADER ════════ -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark">🏆</div>
+    <span class="logo-name">Bid<span>Master</span> AI</span>
+  </div>
+  <div class="header-right">
+    <div class="api-dot" id="apiDot" title="Estado API"></div>
+    <div class="lang-sw">
+      <button class="lng on" id="lES" onclick="setLang('es')">ES</button>
+      <button class="lng" id="lEN" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ TABS ════════ -->
+<div class="tabs">
+  <div class="t on" data-p="api" onclick="switchTab(this)" id="tab-api">🔑 API</div>
+  <div class="t" data-p="setup" onclick="switchTab(this)" id="tab-setup">📋 <span data-i="tab_proj">Proyecto</span></div>
+  <div class="t" data-p="gen" onclick="switchTab(this)" id="tab-gen">✍️ <span data-i="tab_secs">Secciones</span></div>
+  <div class="t" data-p="comp" onclick="switchTab(this)" id="tab-comp">✅ <span data-i="tab_comp">Cumpl.</span></div>
+  <div class="t" data-p="chat" onclick="switchTab(this)" id="tab-chat">💬 <span data-i="tab_chat">Chat</span></div>
+  <div class="t" data-p="hist" onclick="switchTab(this)" id="tab-hist">📂 <span data-i="tab_hist">Historial</span></div>
+  <div class="t" data-p="cfg" onclick="switchTab(this)" id="tab-cfg">⚙️</div>
+</div>
+
+<!-- ════════ SCROLL ════════ -->
+<div class="scroll">
+
+  <!-- ══ API KEY & MODEL ══ -->
+  <div class="pane on" id="pane-api">
+
+    <div class="mkt-box">
+      <strong data-i="mkt_title">📊 Mercado de licitaciones España 2025:</strong><br>
+      <span data-i="mkt_text">126.800 concursos públicos · €121.447M licitados · +9% vs 2024. Construcción (18,6%), Servicios (50-60%) y Tecnología lideran. El 97% de empresas constructoras son pymes. Mercado LATAM suma +500M usuarios hispanohablantes.</span>
+    </div>
+
+    <div class="card">
+      <div class="ch">
+        <span class="ch-title"><b>🔑</b> <span data-i="api_title">Tu clave API de OpenAI</span></span>
+      </div>
+      <div class="cb" style="display:flex;flex-direction:column;gap:10px">
+        <div class="api-info">
+          <span data-i="api_info">Tu clave se guarda sólo en tu navegador (localStorage) y se envía directamente a OpenAI. Nunca pasa por nuestros servidores.</span>
+          <br><a href="https://platform.openai.com/api-keys" target="_blank" data-i="api_link">→ Obtener clave en platform.openai.com</a>
+        </div>
+        <div class="fld">
+          <label data-i="api_key_lbl">Clave API (sk-...)</label>
+          <div class="api-wrap" id="apiWrap">
+            <input class="api-input" type="password" id="apiKey"
+              placeholder="sk-proj-..." autocomplete="off"
+              oninput="onApiInput()"/>
+            <button class="api-eye" id="eyeBtn" onclick="toggleEye()">👁</button>
+          </div>
+        </div>
+        <div class="fld">
+          <label data-i="model_lbl">Modelo de IA</label>
+          <div class="model-grid" id="modelGrid">
+            <label class="mp sel">
+              <input type="radio" name="model" value="gpt-4o" checked/>
+              <span class="mp-name">GPT-4o</span>
+              <span class="mp-desc" data-i="m_4o">Mejor equilibrio calidad/precio. Recomendado.</span>
+              <span class="mp-badge" data-i="badge_rec">⭐ Rec.</span>
+            </label>
+            <label class="mp">
+              <input type="radio" name="model" value="gpt-4.1"/>
+              <span class="mp-name">GPT-4.1</span>
+              <span class="mp-desc" data-i="m_41">Más inteligente. Contexto 1M tokens.</span>
+            </label>
+            <label class="mp">
+              <input type="radio" name="model" value="gpt-4o-mini"/>
+              <span class="mp-name">GPT-4o mini</span>
+              <span class="mp-desc" data-i="m_mini">Muy rápido y económico.</span>
+            </label>
+            <label class="mp">
+              <input type="radio" name="model" value="o4-mini"/>
+              <span class="mp-name">o4-mini</span>
+              <span class="mp-desc" data-i="m_o4">Razonamiento avanzado. Mejor en cálculos.</span>
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveApiKey()" id="saveApiBtn" data-i="api_save">
+          Guardar y conectar
+        </button>
+        <div id="apiStatus" style="font-size:10px;color:var(--ink3);text-align:center;display:none"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><span class="ch-title"><b>💡</b> <span data-i="howto_title">¿Cómo obtener tu clave?</span></span></div>
+      <div class="cb" style="font-size:11px;color:var(--ink2);display:flex;flex-direction:column;gap:6px;line-height:1.55">
+        <div data-i="howto_1">1. Ve a <strong>platform.openai.com</strong> e inicia sesión.</div>
+        <div data-i="howto_2">2. Panel izquierdo → <strong>API Keys</strong> → "Create new secret key".</div>
+        <div data-i="howto_3">3. Copia la clave y pégala aquí. ¡Listo!</div>
+        <div data-i="howto_4">4. El coste por propuesta es aprox. <strong>$0.01–$0.05</strong> con GPT-4o.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ SETUP ══ -->
+  <div class="pane" id="pane-setup">
+
+    <div class="steps">
+      <div class="step done"><div class="step-dot">✓</div><div class="step-lbl" data-i="s1">API</div></div>
+      <div class="step cur"><div class="step-dot">2</div><div class="step-lbl" data-i="s2">Config</div></div>
+      <div class="step"><div class="step-dot">3</div><div class="step-lbl" data-i="s3">Generar</div></div>
+      <div class="step"><div class="step-dot">4</div><div class="step-lbl" data-i="s4">Revisar</div></div>
+    </div>
+
+    <!-- Tender data -->
+    <div class="card">
+      <div class="ch">
+        <span class="ch-title"><b>📄</b> <span data-i="tender_title">Datos de la licitación</span></span>
+        <div class="icon-btn" title="Leer del documento" onclick="readDoc()">📥</div>
+      </div>
+      <div class="cb" style="display:flex;flex-direction:column;gap:8px">
+        <div class="fld">
+          <label data-i="l_name">Nombre del concurso / proyecto</label>
+          <input type="text" id="rfpName" data-i-ph="ph_name" placeholder="Ej: Servicio de limpieza edificios municipales 2026"/>
+        </div>
+        <div class="row2">
+          <div class="fld">
+            <label data-i="l_sector">Sector</label>
+            <select id="rfpSector">
+              <option value="publico" data-i="o_pub">Licitación pública (LCSP)</option>
+              <option value="privado" data-i="o_priv">Concurso privado</option>
+              <option value="construccion" data-i="o_const">Construcción / Obra civil</option>
+              <option value="it" data-i="o_it">Tecnología / IT</option>
+              <option value="servicios" data-i="o_serv">Servicios profesionales</option>
+              <option value="suministros" data-i="o_sum">Suministros</option>
+              <option value="consultoria" data-i="o_cons">Consultoría</option>
+              <option value="sanidad" data-i="o_san">Sanidad / Salud</option>
+              <option value="educacion" data-i="o_edu">Educación</option>
+              <option value="medioambiente" data-i="o_env">Medio ambiente</option>
+              <option value="seguridad" data-i="o_sec">Seguridad / Vigilancia</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label data-i="l_budget">Presupuesto base</label>
+            <input type="text" id="rfpBudget" placeholder="€ 0"/>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="fld">
+            <label data-i="l_deadline">Fecha límite</label>
+            <input type="text" id="rfpDeadline" data-i-ph="ph_date" placeholder="DD/MM/AAAA"/>
+          </div>
+          <div class="fld">
+            <label data-i="l_pages">Máx. páginas</label>
+            <input type="text" id="rfpPages" placeholder="20"/>
+          </div>
+        </div>
+        <div class="fld">
+          <label data-i="l_reqs">Criterios de evaluación / requisitos del pliego</label>
+          <textarea id="rfpReqs" rows="3" data-i-ph="ph_reqs" placeholder="Pega aquí los criterios técnicos, económicos y de solvencia del pliego de condiciones..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Company -->
+    <div class="card">
+      <div class="ch"><span class="ch-title"><b>🏢</b> <span data-i="co_title">Tu empresa</span></span></div>
+      <div class="cb" style="display:flex;flex-direction:column;gap:8px">
+        <div class="fld">
+          <label data-i="l_co">Nombre de la empresa / licitador</label>
+          <input type="text" id="coName" data-i-ph="ph_co" placeholder="Nombre de tu empresa"/>
+        </div>
+        <div class="fld">
+          <label data-i="l_str">Fortalezas y diferenciadores</label>
+          <textarea id="coStr" rows="2" data-i-ph="ph_str" placeholder="Ej: 15 años de experiencia, ISO 9001, equipo de 40 técnicos especializados..."></textarea>
+        </div>
+        <div class="fld">
+          <label data-i="l_prev">Experiencia y contratos similares</label>
+          <textarea id="coPrev" rows="2" data-i-ph="ph_prev" placeholder="Ej: Contrato de limpieza Ayuntamiento de Sevilla 2023 (€850k), Centro Cultural Barcelona 2024..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div class="card">
+      <div class="ch"><span class="ch-title"><b>🎨</b> <span data-i="opt_title">Opciones de redacción</span></span></div>
+      <div class="cb" style="display:flex;flex-direction:column;gap:8px">
+        <div class="row2">
+          <div class="fld">
+            <label data-i="l_tone">Tono</label>
+            <select id="writeTone">
+              <option value="formal" data-i="t_formal">Formal y técnico</option>
+              <option value="autoridad" data-i="t_auth">Autoridad y confianza</option>
+              <option value="persuasivo" data-i="t_pers">Persuasivo</option>
+              <option value="colaborativo" data-i="t_collab">Colaborativo</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label data-i="l_outlang">Idioma propuesta</label>
+            <select id="outLang">
+              <option value="es" data-i="ol_es">Español</option>
+              <option value="en" data-i="ol_en">English</option>
+              <option value="ca" data-i="ol_ca">Català</option>
+              <option value="fr" data-i="ol_fr">Français</option>
+              <option value="pt" data-i="ol_pt">Português</option>
+            </select>
+          </div>
+        </div>
+        <div class="fld">
+          <label data-i="l_secs">Secciones a incluir</label>
+          <div class="ck-grid">
+            <div class="ck on" onclick="toggleCk(this)"><input type="checkbox" id="s_exec" checked/><label for="s_exec" data-i="sc_exec">Resumen ejecutivo</label></div>
+            <div class="ck on" onclick="toggleCk(this)"><input type="checkbox" id="s_tech" checked/><label for="s_tech" data-i="sc_tech">Propuesta técnica</label></div>
+            <div class="ck on" onclick="toggleCk(this)"><input type="checkbox" id="s_econ" checked/><label for="s_econ" data-i="sc_econ">Oferta económica</label></div>
+            <div class="ck on" onclick="toggleCk(this)"><input type="checkbox" id="s_team" checked/><label for="s_team" data-i="sc_team">Equipo / RRHH</label></div>
+            <div class="ck on" onclick="toggleCk(this)"><input type="checkbox" id="s_exp" checked/><label for="s_exp" data-i="sc_exp">Experiencia previa</label></div>
+            <div class="ck" onclick="toggleCk(this)"><input type="checkbox" id="s_plan"/><label for="s_plan" data-i="sc_plan">Plan de trabajo</label></div>
+            <div class="ck" onclick="toggleCk(this)"><input type="checkbox" id="s_risk"/><label for="s_risk" data-i="sc_risk">Gestión de riesgos</label></div>
+            <div class="ck" onclick="toggleCk(this)"><input type="checkbox" id="s_qa"/><label for="s_qa" data-i="sc_qa">Calidad / QA</label></div>
+            <div class="ck" onclick="toggleCk(this)"><input type="checkbox" id="s_esg"/><label for="s_esg" data-i="sc_esg">ESG / Sostenibilidad</label></div>
+            <div class="ck" onclick="toggleCk(this)"><input type="checkbox" id="s_dig"/><label for="s_dig" data-i="sc_dig">Digitalización</label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="genBtn" onclick="generate()" data-i="btn_gen">🚀 Generar propuesta completa</button>
+
+  </div>
+
+  <!-- ══ SECTIONS ══ -->
+  <div class="pane" id="pane-gen">
+    <div class="empty" id="gen-empty">
+      <div class="empty-ic">✍️</div>
+      <div class="empty-t" data-i="no_gen_t">Sin secciones</div>
+      <div class="empty-s" data-i="no_gen_s">Configura el proyecto y genera la propuesta primero.</div>
+    </div>
+    <div id="gen-content" style="display:none;flex-direction:column;gap:8px">
+      <div class="stats" id="secStats">
+        <div class="stat a"><span class="stat-n" id="st-secs">0</span><span class="stat-l" data-i="st_secs">Secciones</span></div>
+        <div class="stat b"><span class="stat-n" id="st-words">0</span><span class="stat-l" data-i="st_words">Palabras</span></div>
+        <div class="stat c"><span class="stat-n" id="st-score">—</span><span class="stat-l" data-i="st_score">Puntuación</span></div>
+      </div>
+      <div id="secList"></div>
+      <button class="btn btn-primary" onclick="insertAll()" data-i="btn_insert_all">📄 Insertar todo en Word</button>
+    </div>
+  </div>
+
+  <!-- ══ COMPLIANCE ══ -->
+  <div class="pane" id="pane-comp">
+    <div class="empty" id="comp-empty">
+      <div class="empty-ic">✅</div>
+      <div class="empty-t" data-i="no_comp_t">Sin análisis</div>
+      <div class="empty-s" data-i="no_comp_s">Genera una propuesta para ver el análisis de cumplimiento.</div>
+    </div>
+    <div id="comp-content" style="display:none;flex-direction:column;gap:10px">
+      <div class="card">
+        <div class="ch"><span class="ch-title"><b>🏆</b> <span data-i="comp_score_t">Puntuación de cumplimiento</span></span></div>
+        <div class="cb">
+          <div class="score-ring-wrap">
+            <div class="score-ring">
+              <svg viewBox="0 0 56 56" width="56" height="56">
+                <circle class="sr-bg" cx="28" cy="28" r="22"/>
+                <circle class="sr-fg" id="scoreArc" cx="28" cy="28" r="22"
+                  stroke="#1a56db" stroke-dasharray="0 138.2"/>
+              </svg>
+              <span class="score-num" id="scoreNum">—</span>
+            </div>
+            <div class="score-info">
+              <div class="score-lbl" id="scoreLbl">—</div>
+              <div class="score-sub" id="scoreSub"></div>
+            </div>
+          </div>
+          <div style="margin-top:9px">
+            <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+            <div class="prog-labels">
+              <span data-i="prog_covered">Requisitos cubiertos</span>
+              <span id="progLbl">0 / 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ch-title"><b>📋</b> <span data-i="req_list_t">Requisitos del pliego</span></span></div>
+        <div class="cb" style="padding:6px 13px">
+          <div id="reqList"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ch-title"><b>🏷️</b> <span data-i="kw_t">Palabras clave detectadas</span></span></div>
+        <div class="cb">
+          <div class="tags-box" id="kwBox"></div>
+          <div style="font-size:9px;color:var(--ink3);margin-top:7px" data-i="kw_legend">🔴 Críticas · 🟡 Importantes · 🟢 Presentes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CHAT ══ -->
+  <div class="pane" id="pane-chat">
+    <div class="card">
+      <div class="ch"><span class="ch-title"><b>💬</b> <span data-i="chat_t">Asistente de licitaciones</span></span></div>
+      <div class="cb" style="display:flex;flex-direction:column;padding-bottom:0">
+        <div class="chat-log" id="chatLog">
+          <div class="msg ai">
+            <div class="av">🏆</div>
+            <div class="bub" id="chat-welcome">¡Hola! Soy tu asistente experto en licitaciones. Pregúntame sobre el documento abierto, cómo mejorar tu propuesta o cualquier duda sobre concursos públicos y privados.</div>
+          </div>
+        </div>
+        <div class="chat-bar">
+          <textarea class="chat-in" id="chatIn" rows="1" data-i-ph="ph_chat" placeholder="Pregunta sobre la licitación..." onkeydown="chatKey(event)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendChat()">↑</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ch-title"><b>💡</b> <span data-i="quick_t">Sugerencias rápidas</span></span></div>
+      <div class="cb" style="display:flex;flex-direction:column;gap:5px">
+        <div class="ck" style="cursor:pointer" onclick="ask(this.querySelector('label').textContent)">
+          <label style="cursor:pointer" data-i="q1">¿Cómo mejorar el resumen ejecutivo para destacar?</label>
+        </div>
+        <div class="ck" style="cursor:pointer" onclick="ask(this.querySelector('label').textContent)">
+          <label style="cursor:pointer" data-i="q2">¿Qué criterios de evaluación son más importantes?</label>
+        </div>
+        <div class="ck" style="cursor:pointer" onclick="ask(this.querySelector('label').textContent)">
+          <label style="cursor:pointer" data-i="q3">¿Cómo presentar el precio de forma competitiva?</label>
+        </div>
+        <div class="ck" style="cursor:pointer" onclick="ask(this.querySelector('label').textContent)">
+          <label style="cursor:pointer" data-i="q4">¿Qué documentación suele exigirse en pliegos LCSP?</label>
+        </div>
+        <div class="ck" style="cursor:pointer" onclick="ask(this.querySelector('label').textContent)">
+          <label style="cursor:pointer" data-i="q5">Analiza el documento abierto y dime sus puntos débiles</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ HISTORY ══ -->
+  <div class="pane" id="pane-hist">
+    <div class="dvr" data-i="div_recent">Recientes</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="hist"><div class="hist-ico">🏗️</div><div class="hist-info"><div class="hist-n">Reforma instalaciones deportivas municipales</div><div class="hist-d">15 Mar 2026 · €280.000</div></div><div class="hist-sc">87</div></div>
+      <div class="hist"><div class="hist-ico">💻</div><div class="hist-info"><div class="hist-n">Sistema de gestión documental Diputación</div><div class="hist-d">02 Mar 2026 · €95.000</div></div><div class="hist-sc mid">62</div></div>
+      <div class="hist"><div class="hist-ico">🚌</div><div class="hist-info"><div class="hist-n">Transporte escolar Comunidad Valenciana</div><div class="hist-d">18 Feb 2026 · €1.200.000</div></div><div class="hist-sc">91</div></div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ch-title"><b>📊</b> <span data-i="stats_t">Estadísticas del mes</span></span></div>
+      <div class="cb" style="display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;justify-content:space-between;font-size:12px">
+          <span style="color:var(--ink3)" data-i="st_gen">Propuestas generadas</span>
+          <span style="font-weight:700">12 / ∞</span>
+        </div>
+        <div class="use-bar"><div class="use-fill"></div></div>
+        <div style="font-size:10px;color:var(--ink3)" data-i="st_note">Uso de API directo a OpenAI — sin límites de BidMaster</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CONFIG ══ -->
+  <div class="pane" id="pane-cfg">
+    <div class="card">
+      <div class="ch"><span class="ch-title"><b>⚙️</b> <span data-i="cfg_t">Configuración</span></span></div>
+      <div class="cb">
+        <div class="set-row"><div><div class="set-lbl" data-i="cfg_comments">Insertar comentarios en Word</div><div class="set-sub" data-i="cfg_comments_s">Añadir notas sobre texto problemático</div></div><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="set-row"><div><div class="set-lbl" data-i="cfg_track">Control de cambios</div><div class="set-sub" data-i="cfg_track_s">Visible para revisión del equipo</div></div><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="set-row"><div><div class="set-lbl" data-i="cfg_autoread">Leer doc al abrir</div><div class="set-sub" data-i="cfg_autoread_s">Extrae datos del pliego automáticamente</div></div><button class="tog" onclick="this.classList.toggle('on')"></button></div>
+        <div class="set-row"><div><div class="set-lbl" data-i="cfg_esg">Añadir criterios ESG</div><div class="set-sub" data-i="cfg_esg_s">Sostenibilidad e igualdad (tendencia 2025)</div></div><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="set-row"><div><div class="set-lbl" data-i="cfg_privacy">Borrar API al cerrar</div><div class="set-sub" data-i="cfg_privacy_s">No guardar clave entre sesiones</div></div><button class="tog" onclick="this.classList.toggle('on')"></button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ch-title"><b>ℹ️</b> <span data-i="about_t">Acerca de</span></span></div>
+      <div class="cb" style="font-size:11px;color:var(--ink3);display:flex;flex-direction:column;gap:4px">
+        <div>BidMaster AI v2.0</div>
+        <div data-i="about_engine">Motor: OpenAI API (clave propia del usuario)</div>
+        <div data-i="about_compat">Compatible: Word 2016+, Word Online, Mac</div>
+        <div data-i="about_market">Mercado: España · LATAM · 126.800 licitaciones/año en España</div>
+        <a href="#" style="color:var(--blue);font-weight:600;margin-top:4px;text-decoration:none" data-i="about_docs">Documentación →</a>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /scroll -->
+
+<!-- ════════ LOADING ════════ -->
+<div class="overlay" id="overlay">
+  <div class="spinner"></div>
+  <div class="ov-t" id="ov-t">Generando propuesta…</div>
+  <div class="ov-s" id="ov-s">Analizando requisitos y redactando secciones</div>
+</div>
+
+<!-- ════════ TOAST ════════ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════ i18n ═══════ */
+const T={
+es:{
+  tab_proj:'Proyecto',tab_secs:'Secciones',tab_comp:'Cumpl.',tab_chat:'Chat',tab_hist:'Historial',
+  mkt_title:'📊 Mercado licitaciones España 2025:',
+  mkt_text:'126.800 concursos · €121.447M licitados · +9% vs 2024. Construcción (18,6%) y Servicios (50-60%) lideran. El 97% de constructoras son pymes. Mercado LATAM +500M usuarios hispanohablantes.',
+  api_title:'Tu clave API de OpenAI',
+  api_info:'Tu clave se guarda sólo en tu navegador y se envía directamente a OpenAI. Nunca pasa por nuestros servidores.',
+  api_link:'→ Obtener clave en platform.openai.com',
+  api_key_lbl:'Clave API (sk-...)',
+  model_lbl:'Modelo de IA',
+  m_4o:'Mejor equilibrio calidad/precio. Recomendado.',
+  m_41:'Más inteligente. Contexto 1M tokens.',
+  m_mini:'Muy rápido y económico.',
+  m_o4:'Razonamiento avanzado. Mejor en cálculos.',
+  badge_rec:'⭐ Rec.',
+  api_save:'Guardar y conectar',
+  howto_title:'¿Cómo obtener tu clave?',
+  howto_1:'1. Ve a <strong>platform.openai.com</strong> e inicia sesión.',
+  howto_2:'2. Panel izquierdo → <strong>API Keys</strong> → "Create new secret key".',
+  howto_3:'3. Copia la clave (empieza por sk-) y pégala aquí.',
+  howto_4:'4. Coste aprox.: <strong>$0.01–$0.05</strong> por propuesta con GPT-4o.',
+  s1:'API',s2:'Config',s3:'Generar',s4:'Revisar',
+  tender_title:'Datos de la licitación',
+  l_name:'Nombre del concurso / proyecto',ph_name:'Ej: Servicio de limpieza edificios municipales 2026',
+  l_sector:'Sector',
+  o_pub:'Licitación pública (LCSP)',o_priv:'Concurso privado',o_const:'Construcción / Obra civil',
+  o_it:'Tecnología / IT',o_serv:'Servicios profesionales',o_sum:'Suministros',
+  o_cons:'Consultoría',o_san:'Sanidad / Salud',o_edu:'Educación',
+  o_env:'Medio ambiente',o_sec:'Seguridad / Vigilancia',
+  l_budget:'Presupuesto base',l_deadline:'Fecha límite',ph_date:'DD/MM/AAAA',l_pages:'Máx. páginas',
+  l_reqs:'Criterios de evaluación / requisitos del pliego',
+  ph_reqs:'Pega aquí los criterios técnicos, económicos y de solvencia del pliego...',
+  co_title:'Tu empresa',l_co:'Nombre de la empresa / licitador',ph_co:'Nombre de tu empresa',
+  l_str:'Fortalezas y diferenciadores',ph_str:'Ej: 15 años de experiencia, ISO 9001, equipo de 40 técnicos...',
+  l_prev:'Experiencia y contratos similares',ph_prev:'Ej: Limpieza Ayuntamiento Sevilla 2023 (€850k)...',
+  opt_title:'Opciones de redacción',l_tone:'Tono',
+  t_formal:'Formal y técnico',t_auth:'Autoridad y confianza',t_pers:'Persuasivo',t_collab:'Colaborativo',
+  l_outlang:'Idioma propuesta',ol_es:'Español',ol_en:'English',ol_ca:'Català',ol_fr:'Français',ol_pt:'Português',
+  l_secs:'Secciones a incluir',
+  sc_exec:'Resumen ejecutivo',sc_tech:'Propuesta técnica',sc_econ:'Oferta económica',sc_team:'Equipo / RRHH',
+  sc_exp:'Experiencia previa',sc_plan:'Plan de trabajo',sc_risk:'Gestión de riesgos',sc_qa:'Calidad / QA',
+  sc_esg:'ESG / Sostenibilidad',sc_dig:'Digitalización',
+  btn_gen:'🚀 Generar propuesta completa',
+  no_gen_t:'Sin secciones',no_gen_s:'Configura el proyecto y genera la propuesta primero.',
+  st_secs:'Secciones',st_words:'Palabras',st_score:'Puntuación',
+  btn_insert_all:'📄 Insertar todo en Word',
+  no_comp_t:'Sin análisis',no_comp_s:'Genera una propuesta para ver el análisis de cumplimiento.',
+  comp_score_t:'Puntuación de cumplimiento',prog_covered:'Requisitos cubiertos',
+  req_list_t:'Requisitos del pliego',kw_t:'Palabras clave detectadas',
+  kw_legend:'🔴 Críticas · 🟡 Importantes · 🟢 Presentes',
+  chat_t:'Asistente de licitaciones',ph_chat:'Pregunta sobre la licitación...',
+  quick_t:'Sugerencias rápidas',
+  q1:'¿Cómo mejorar el resumen ejecutivo para destacar?',
+  q2:'¿Qué criterios de evaluación son más importantes?',
+  q3:'¿Cómo presentar el precio de forma competitiva?',
+  q4:'¿Qué documentación suele exigirse en pliegos LCSP?',
+  q5:'Analiza el documento abierto y dime sus puntos débiles',
+  div_recent:'Recientes',stats_t:'Estadísticas del mes',st_gen:'Propuestas generadas',
+  st_note:'Uso de API directo a OpenAI — sin límites de BidMaster',
+  cfg_t:'Configuración',cfg_comments:'Insertar comentarios en Word',cfg_comments_s:'Añadir notas sobre texto problemático',
+  cfg_track:'Control de cambios',cfg_track_s:'Visible para revisión del equipo',
+  cfg_autoread:'Leer doc al abrir',cfg_autoread_s:'Extrae datos del pliego automáticamente',
+  cfg_esg:'Añadir criterios ESG',cfg_esg_s:'Sostenibilidad e igualdad (tendencia 2025)',
+  cfg_privacy:'Borrar API al cerrar',cfg_privacy_s:'No guardar clave entre sesiones',
+  about_t:'Acerca de',about_engine:'Motor: OpenAI API (clave propia del usuario)',
+  about_compat:'Compatible: Word 2016+, Word Online, Mac',
+  about_market:'Mercado: España · LATAM · 126.800 licitaciones/año en España',
+  about_docs:'Documentación →',
+  chat_welcome:'¡Hola! Soy tu asistente experto en licitaciones. Pregúntame sobre el documento abierto, cómo mejorar tu propuesta o cualquier duda sobre concursos públicos y privados en España.',
+  ov_gen:'Generando propuesta…',ov_gen_s:'Analizando requisitos y redactando secciones',
+  ov_read:'Leyendo el documento…',ov_read_s:'Extrayendo texto del pliego',
+  toast_saved:'✓ Clave guardada correctamente',toast_inserted:'✓ Texto insertado en Word',
+  toast_all:'✓ Toda la propuesta insertada',toast_copied:'✓ Copiado al portapapeles',
+  toast_read:'✓ Texto extraído del documento',toast_no_key:'⚠ Introduce tu clave API primero',
+  toast_no_doc:'⚠ Documento vacío',
+  st_ok:'OK',st_warn:'Revisar',st_fail:'Falta',
+  btn_regen:'Regenerar',btn_ins:'Insertar',btn_copy:'Copiar',
+  score_good:'Excelente cumplimiento',score_ok:'Cumplimiento aceptable',score_low:'Necesita mejoras',
+},
+en:{
+  tab_proj:'Project',tab_secs:'Sections',tab_comp:'Compliance',tab_chat:'Chat',tab_hist:'History',
+  mkt_title:'📊 Spain tender market 2025:',
+  mkt_text:'126,800 public tenders · €121.4B awarded · +9% vs 2024. Construction (18.6%) and Services (50-60%) lead. 97% of construction firms are SMEs. LATAM market adds 500M+ Spanish speakers.',
+  api_title:'Your OpenAI API key',
+  api_info:'Your key is stored only in your browser and sent directly to OpenAI. It never passes through our servers.',
+  api_link:'→ Get your key at platform.openai.com',
+  api_key_lbl:'API key (sk-...)',
+  model_lbl:'AI Model',
+  m_4o:'Best quality/price balance. Recommended.',
+  m_41:'Smarter. 1M token context.',
+  m_mini:'Very fast and affordable.',
+  m_o4:'Advanced reasoning. Best for complex analysis.',
+  badge_rec:'⭐ Rec.',
+  api_save:'Save and connect',
+  howto_title:'How to get your key?',
+  howto_1:'1. Go to <strong>platform.openai.com</strong> and sign in.',
+  howto_2:'2. Left panel → <strong>API Keys</strong> → "Create new secret key".',
+  howto_3:'3. Copy the key (starts with sk-) and paste it here.',
+  howto_4:'4. Approx. cost: <strong>$0.01–$0.05</strong> per proposal with GPT-4o.',
+  s1:'API',s2:'Config',s3:'Generate',s4:'Review',
+  tender_title:'Tender details',
+  l_name:'Project / tender name',ph_name:'E.g. Building cleaning services 2026',
+  l_sector:'Sector',
+  o_pub:'Public tender (LCSP)',o_priv:'Private bid',o_const:'Construction / Civil works',
+  o_it:'Technology / IT',o_serv:'Professional services',o_sum:'Supplies',
+  o_cons:'Consulting',o_san:'Healthcare',o_edu:'Education',
+  o_env:'Environment',o_sec:'Security / Surveillance',
+  l_budget:'Base budget',l_deadline:'Deadline',ph_date:'DD/MM/YYYY',l_pages:'Max pages',
+  l_reqs:'Evaluation criteria / tender brief requirements',
+  ph_reqs:'Paste technical, financial and qualification requirements from the tender document...',
+  co_title:'Your company',l_co:'Company / bidder name',ph_co:'Your company name',
+  l_str:'Strengths & differentiators',ph_str:'E.g. 15 years experience, ISO 9001, team of 40 specialists...',
+  l_prev:'Experience and similar contracts',ph_prev:'E.g. Cleaning contract Seville City Council 2023 (€850k)...',
+  opt_title:'Writing options',l_tone:'Tone',
+  t_formal:'Formal & technical',t_auth:'Authority & trust',t_pers:'Persuasive',t_collab:'Collaborative',
+  l_outlang:'Proposal language',ol_es:'Español',ol_en:'English',ol_ca:'Català',ol_fr:'Français',ol_pt:'Português',
+  l_secs:'Sections to include',
+  sc_exec:'Executive summary',sc_tech:'Technical proposal',sc_econ:'Financial offer',sc_team:'Team / HR',
+  sc_exp:'Previous experience',sc_plan:'Work plan',sc_risk:'Risk management',sc_qa:'Quality / QA',
+  sc_esg:'ESG / Sustainability',sc_dig:'Digitalisation',
+  btn_gen:'🚀 Generate full proposal',
+  no_gen_t:'No sections yet',no_gen_s:'Set up the project and generate the proposal first.',
+  st_secs:'Sections',st_words:'Words',st_score:'Score',
+  btn_insert_all:'📄 Insert all into Word',
+  no_comp_t:'No analysis yet',no_comp_s:'Generate a proposal to see the compliance analysis.',
+  comp_score_t:'Compliance score',prog_covered:'Requirements covered',
+  req_list_t:'Tender requirements',kw_t:'Detected keywords',
+  kw_legend:'🔴 Critical · 🟡 Important · 🟢 Present',
+  chat_t:'Tender assistant',ph_chat:'Ask about the tender...',
+  quick_t:'Quick suggestions',
+  q1:'How to improve the executive summary to stand out?',
+  q2:'What are the most important evaluation criteria?',
+  q3:'How to present the price competitively?',
+  q4:'What documentation is typically required in tenders?',
+  q5:'Analyze the open document and tell me its weak points',
+  div_recent:'Recent',stats_t:'Monthly stats',st_gen:'Proposals generated',
+  st_note:'API usage direct to OpenAI — no BidMaster limits',
+  cfg_t:'Settings',cfg_comments:'Insert Word comments',cfg_comments_s:'Add notes on problematic text',
+  cfg_track:'Track changes',cfg_track_s:'Visible for team review',
+  cfg_autoread:'Auto-read document',cfg_autoread_s:'Extracts tender data automatically on open',
+  cfg_esg:'Add ESG criteria',cfg_esg_s:'Sustainability and equality (2025 trend)',
+  cfg_privacy:'Clear API on close',cfg_privacy_s:'Do not save key between sessions',
+  about_t:'About',about_engine:'Engine: OpenAI API (user\'s own key)',
+  about_compat:'Compatible: Word 2016+, Word Online, Mac',
+  about_market:'Market: Spain · LATAM · 126,800 tenders/year in Spain',
+  about_docs:'Documentation →',
+  chat_welcome:'Hello! I\'m your expert tender writing assistant. Ask me about the open document, how to improve your proposal, or any question about public and private bids.',
+  ov_gen:'Generating proposal…',ov_gen_s:'Analyzing requirements and drafting sections',
+  ov_read:'Reading document…',ov_read_s:'Extracting text from tender document',
+  toast_saved:'✓ Key saved successfully',toast_inserted:'✓ Text inserted in Word',
+  toast_all:'✓ Full proposal inserted',toast_copied:'✓ Copied to clipboard',
+  toast_read:'✓ Text extracted from document',toast_no_key:'⚠ Enter your API key first',
+  toast_no_doc:'⚠ Empty document',
+  st_ok:'OK',st_warn:'Review',st_fail:'Missing',
+  btn_regen:'Regenerate',btn_ins:'Insert',btn_copy:'Copy',
+  score_good:'Excellent compliance',score_ok:'Acceptable compliance',score_low:'Needs improvement',
+}};
+
+let lang='es', generatedSections=[], chatHistory=[];
+
+function t(k){return T[lang][k]||T.es[k]||k}
+
+function setLang(l){
+  lang=l;
+  document.getElementById('lES').classList.toggle('on',l==='es');
+  document.getElementById('lEN').classList.toggle('on',l==='en');
+  document.documentElement.lang=l;
+  applyI18n();
+}
+
+function applyI18n(){
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const k=el.dataset.i, v=t(k);
+    if(v) el.innerHTML=v;
+  });
+  document.querySelectorAll('[data-i-ph]').forEach(el=>{
+    const k=el.dataset.iPh, v=t(k);
+    if(v) el.placeholder=v;
+  });
+  // chat welcome
+  const cw=document.getElementById('chat-welcome');
+  if(cw) cw.textContent=t('chat_welcome');
+}
+
+/* ═══════ OFFICE ═══════ */
+Office.onReady(info=>{
+  if(info.host===Office.HostType.Word){
+    loadApiKey();
+    console.log('BidMaster AI v2 ready');
+  }
+});
+
+/* ═══════ API KEY MGMT ═══════ */
+function loadApiKey(){
+  const saved=localStorage.getItem('bm_apikey')||'';
+  if(saved){
+    document.getElementById('apiKey').value=saved;
+    updateApiDot(saved);
+  }
+}
+
+function saveApiKey(){
+  const key=document.getElementById('apiKey').value.trim();
+  if(!key.startsWith('sk-')){
+    toast('⚠ La clave debe empezar por sk-');
+    return;
+  }
+  localStorage.setItem('bm_apikey',key);
+  localStorage.setItem('bm_model',getModel());
+  updateApiDot(key);
+  const st=document.getElementById('apiStatus');
+  st.style.display='block';
+  st.textContent='✓ '+t('toast_saved');
+  st.style.color='var(--green)';
+  toast(t('toast_saved'));
+  setTimeout(()=>{st.style.display='none'},3000);
+}
+
+function getApiKey(){return document.getElementById('apiKey').value.trim()||localStorage.getItem('bm_apikey')||''}
+function getModel(){return document.querySelector('input[name="model"]:checked')?.value||'gpt-4o'}
+
+function updateApiDot(key){
+  const dot=document.getElementById('apiDot');
+  dot.classList.toggle('ok',key.startsWith('sk-'));
+}
+
+function toggleEye(){
+  const inp=document.getElementById('apiKey');
+  const btn=document.getElementById('eyeBtn');
+  if(inp.type==='password'){inp.type='text';btn.textContent='🔒';}
+  else{inp.type='password';btn.textContent='👁';}
+}
+
+function onApiInput(){updateApiDot(document.getElementById('apiKey').value.trim())}
+
+/* Model pill selection */
+document.querySelectorAll('.mp').forEach(mp=>{
+  mp.addEventListener('click',()=>{
+    document.querySelectorAll('.mp').forEach(m=>m.classList.remove('sel'));
+    mp.classList.add('sel');
+  });
+});
+
+/* ═══════ TABS ═══════ */
+function switchTab(el){
+  document.querySelectorAll('.t').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('pane-'+el.dataset.p).classList.add('on');
+}
+
+function toggleCk(el){
+  el.classList.toggle('on');
+  el.querySelector('input[type=checkbox]').checked=el.classList.contains('on');
+}
+
+/* ═══════ WORD API ═══════ */
+async function getDocText(){
+  return new Promise(res=>{
+    try{
+      Word.run(async ctx=>{
+        const body=ctx.document.body;
+        body.load('text');
+        await ctx.sync();
+        res(body.text.trim());
+      }).catch(()=>res(''));
+    }catch(e){res('')}
+  });
+}
+
+async function insertText(text,heading){
+  try{
+    await Word.run(async ctx=>{
+      const body=ctx.document.body;
+      const h=body.insertParagraph(heading,Word.InsertLocation.end);
+      h.style='Heading 2';
+      body.insertParagraph(text,Word.InsertLocation.end);
+      body.insertParagraph('',Word.InsertLocation.end);
+      await ctx.sync();
+    });
+    toast(t('toast_inserted'));
+  }catch(e){
+    navigator.clipboard.writeText(heading+'\n\n'+text).catch(()=>{});
+    toast(t('toast_copied'));
+  }
+}
+
+/* ═══════ OPENAI API CALL ═══════ */
+async function callOpenAI(messages,maxTok=1000){
+  const key=getApiKey();
+  if(!key){toast(t('toast_no_key'));throw new Error('no key')}
+  const model=getModel();
+  const body={model,max_tokens:maxTok,messages};
+  const res=await fetch('https://api.openai.com/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:JSON.stringify(body)
+  });
+  const data=await res.json();
+  if(!res.ok) throw new Error(data.error?.message||'OpenAI API error');
+  return data.choices?.[0]?.message?.content||'';
+}
+
+/* ═══════ READ DOC ═══════ */
+async function readDoc(){
+  setOverlay(true,t('ov_read'),t('ov_read_s'));
+  const text=await getDocText();
+  setOverlay(false);
+  if(!text||text.length<30){toast(t('toast_no_doc'));return}
+  document.getElementById('rfpReqs').value=text.substring(0,1000);
+  toast(t('toast_read'));
+}
+
+/* ═══════ GENERATE ═══════ */
+async function generate(){
+  const key=getApiKey();
+  if(!key){
+    toast(t('toast_no_key'));
+    // Switch to API tab
+    document.querySelector('[data-p="api"]').click();
+    return;
+  }
+
+  const rfpName=document.getElementById('rfpName').value.trim();
+  const sector=document.getElementById('rfpSector').value;
+  const budget=document.getElementById('rfpBudget').value;
+  const deadline=document.getElementById('rfpDeadline').value;
+  const reqs=document.getElementById('rfpReqs').value.trim();
+  const coName=document.getElementById('coName').value.trim();
+  const coStr=document.getElementById('coStr').value.trim();
+  const coPrev=document.getElementById('coPrev').value.trim();
+  const tone=document.getElementById('writeTone').value;
+  const outLang=document.getElementById('outLang').value;
+
+  const sectionMap={
+    's_exec':{es:'Resumen Ejecutivo',en:'Executive Summary'},
+    's_tech':{es:'Propuesta Técnica',en:'Technical Proposal'},
+    's_econ':{es:'Oferta Económica',en:'Financial Offer'},
+    's_team':{es:'Equipo y Recursos Humanos',en:'Team & Human Resources'},
+    's_exp':{es:'Experiencia Previa',en:'Previous Experience'},
+    's_plan':{es:'Plan de Trabajo',en:'Work Plan'},
+    's_risk':{es:'Gestión de Riesgos',en:'Risk Management'},
+    's_qa':{es:'Plan de Calidad',en:'Quality Plan'},
+    's_esg':{es:'Sostenibilidad y ESG',en:'Sustainability & ESG'},
+    's_dig':{es:'Plan de Digitalización',en:'Digitalisation Plan'},
+  };
+  const selSecs=Object.entries(sectionMap).filter(([id])=>document.getElementById(id)?.checked).map(([,n])=>n[outLang==='en'?'en':'es']);
+
+  const toneMap={
+    formal:{es:'formal, técnico y preciso',en:'formal, technical and precise'},
+    autoridad:{es:'de autoridad y confianza',en:'authoritative and trust-inspiring'},
+    persuasivo:{es:'persuasivo orientado a resultados',en:'persuasive and results-oriented'},
+    colaborativo:{es:'colaborativo y orientado a la asociación',en:'collaborative and partnership-oriented'},
+  };
+
+  const outLangName={es:'español',en:'inglés',ca:'catalán',fr:'francés',pt:'portugués'}[outLang]||outLang;
+
+  setOverlay(true,t('ov_gen'),t('ov_gen_s'));
+
+  const sysMsg=`Eres BidMaster AI, un experto redactor de propuestas de licitación y concursos con 20 años de experiencia en España. 
+Redactas propuestas ganadoras basándote en los criterios de la Ley 9/2017 de Contratos del Sector Público (LCSP) y las tendencias 2025 (ESG, digitalización, pymes).
+REGLA CRÍTICA: Responde SOLO con JSON válido, sin markdown, sin backticks, sin texto adicional.`;
+
+  const userMsg=`Genera propuesta de licitación en idioma: ${outLangName}.
+
+LICITACIÓN:
+- Nombre: ${rfpName||'(no especificado)'}
+- Sector: ${sector}
+- Presupuesto base: ${budget||'no especificado'}
+- Fecha límite: ${deadline||'no especificada'}
+- Requisitos/criterios: ${reqs||'no especificados'}
+
+EMPRESA:
+- Nombre: ${coName||'empresa licitadora'}
+- Fortalezas: ${coStr||'no especificadas'}
+- Experiencia: ${coPrev||'no especificada'}
+
+INSTRUCCIONES:
+- Tono: ${toneMap[tone]?.[outLang==='en'?'en':'es']||'formal'}
+- Secciones requeridas: ${selSecs.join(', ')}
+- Mínimo 150 palabras por sección, redacción profesional y persuasiva
+- Incluir criterios ESG y digitalización donde sea relevante
+
+JSON REQUERIDO (sin markdown):
+{
+  "sections":[{"id":"s1","name":"nombre","content":"texto mínimo 150 palabras"}],
+  "complianceScore":82,
+  "complianceLabel":"Muy buena",
+  "complianceSummary":"Resumen en 1-2 frases",
+  "requirements":[{"req":"Requisito","status":"ok","note":"nota breve"}],
+  "keywords":[{"word":"palabra","importance":"high"}]
+}
+REGLAS JSON: status="ok"|"warn"|"fail" · importance="high"|"med"|"ok" · 4-8 requisitos · 8-15 keywords`;
+
+  let parsed;
+  try{
+    const raw=await callOpenAI([
+      {role:'system',content:sysMsg},
+      {role:'user',content:userMsg}
+    ],1000);
+    const clean=raw.replace(/```json|```/g,'').trim();
+    parsed=JSON.parse(clean);
+  }catch(e){
+    setOverlay(false);
+    toast('⚠ Error: '+(e.message||'Revisa tu clave API'));
+    console.error(e);
+    return;
+  }
+
+  setOverlay(false);
+  generatedSections=parsed.sections||[];
+  renderSections(generatedSections);
+  renderCompliance(parsed);
+  document.getElementById('st-score').textContent=parsed.complianceScore||'—';
+  document.querySelector('[data-p="gen"]').click();
+  toast('✓ '+selSecs.length+' secciones generadas');
+}
+
+/* ═══════ RENDER SECTIONS ═══════ */
+function renderSections(secs){
+  const list=document.getElementById('secList');
+  list.innerHTML='';
+  let totalW=0;
+  secs.forEach((sec,i)=>{
+    const wc=sec.content.split(/\s+/).filter(Boolean).length;
+    totalW+=wc;
+    const d=document.createElement('div');
+    d.className='sec-item';
+    d.innerHTML=`
+      <div class="si-head" onclick="toggleSec(this)">
+        <div class="si-badge done">✓</div>
+        <div class="si-name">${sec.name}</div>
+        <div class="si-wc">${wc} ${lang==='es'?'pal.':'w.'}</div>
+      </div>
+      <div class="si-body">
+        <textarea rows="5">${sec.content}</textarea>
+        <div class="si-actions">
+          <button class="btn-sm" onclick="regenSec(${i})" data-i="btn_regen">${t('btn_regen')}</button>
+          <button class="btn-sm accent" onclick="insSec(${i})" data-i="btn_ins">${t('btn_ins')}</button>
+          <button class="btn-sm" onclick="copySec(${i})" data-i="btn_copy">${t('btn_copy')}</button>
+        </div>
+      </div>`;
+    list.appendChild(d);
+  });
+  document.getElementById('st-secs').textContent=secs.length;
+  document.getElementById('st-words').textContent=totalW;
+  document.getElementById('gen-empty').style.display='none';
+  document.getElementById('gen-content').style.display='flex';
+}
+
+function toggleSec(head){head.nextElementSibling.classList.toggle('open')}
+
+function getSecContent(i){
+  const tas=document.querySelectorAll('#secList .si-body textarea');
+  return tas[i]?.value||generatedSections[i]?.content||'';
+}
+
+async function regenSec(i){
+  const key=getApiKey();
+  if(!key){toast(t('toast_no_key'));return}
+  const sec=generatedSections[i];if(!sec)return;
+  const reqs=document.getElementById('rfpReqs').value;
+  setOverlay(true,lang==='es'?'Regenerando sección…':'Regenerating section…',sec.name);
+  try{
+    const text=await callOpenAI([
+      {role:'system',content:'Eres un experto redactor de licitaciones. Responde solo con el texto de la sección, sin JSON.'},
+      {role:'user',content:`Regenera "${sec.name}" para la licitación. Requisitos: ${reqs||'no especificados'}. Mínimo 150 palabras, tono profesional y persuasivo.`}
+    ]);
+    generatedSections[i].content=text;
+    const tas=document.querySelectorAll('#secList .si-body textarea');
+    if(tas[i])tas[i].value=text;
+    const wcs=document.querySelectorAll('#secList .si-wc');
+    if(wcs[i])wcs[i].textContent=text.split(/\s+/).filter(Boolean).length+(lang==='es'?' pal.':' w.');
+    toast('✓ '+(lang==='es'?'Sección regenerada':'Section regenerated'));
+  }catch(e){toast('⚠ '+e.message)}
+  setOverlay(false);
+}
+
+async function insSec(i){await insertText(getSecContent(i),generatedSections[i]?.name||'')}
+function copySec(i){navigator.clipboard.writeText(getSecContent(i)).then(()=>toast(t('toast_copied')))}
+
+async function insertAll(){
+  for(let i=0;i<generatedSections.length;i++){
+    const sec=generatedSections[i];if(!sec)continue;
+    await insertText(getSecContent(i),sec.name);
+  }
+  toast(t('toast_all'));
+}
+
+/* ═══════ RENDER COMPLIANCE ═══════ */
+function renderCompliance(parsed){
+  const score=parsed.complianceScore||75;
+  document.getElementById('scoreNum').textContent=score;
+  document.getElementById('scoreLbl').textContent=parsed.complianceLabel||(score>=75?t('score_good'):score>=50?t('score_ok'):t('score_low'));
+  document.getElementById('scoreSub').textContent=parsed.complianceSummary||'';
+
+  // Arc animation
+  const circ=2*Math.PI*22; // ~138.2
+  const fill=(score/100)*circ;
+  const arc=document.getElementById('scoreArc');
+  setTimeout(()=>arc.setAttribute('stroke-dasharray',`${fill} ${circ}`),50);
+  arc.setAttribute('stroke',score>=75?'#15803d':score>=50?'#b45309':'#be123c');
+
+  const reqs=parsed.requirements||[];
+  const okCnt=reqs.filter(r=>r.status==='ok').length;
+  const pct=reqs.length?Math.round(okCnt/reqs.length*100):0;
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progLbl').textContent=okCnt+' / '+reqs.length;
+
+  document.getElementById('reqList').innerHTML=reqs.map(r=>`
+    <div class="cmp-row">
+      <div class="cmp-ico ${r.status}">${r.status==='ok'?'✓':r.status==='warn'?'!':'✗'}</div>
+      <div class="cmp-info">
+        <div class="cmp-req">${r.req}</div>
+        <div class="cmp-note">${r.note||''}</div>
+      </div>
+      <span class="cmp-tag ${r.status}">${r.status==='ok'?t('st_ok'):r.status==='warn'?t('st_warn'):t('st_fail')}</span>
+    </div>`).join('');
+
+  document.getElementById('kwBox').innerHTML=(parsed.keywords||[]).map(k=>`
+    <span class="kw ${k.importance==='high'?'h':k.importance==='med'?'m':'l'}">${k.word}</span>`).join('');
+
+  document.getElementById('comp-empty').style.display='none';
+  document.getElementById('comp-content').style.display='flex';
+}
+
+/* ═══════ CHAT ═══════ */
+async function sendChat(){
+  const inp=document.getElementById('chatIn');
+  const q=inp.value.trim();if(!q)return;
+  const key=getApiKey();if(!key){toast(t('toast_no_key'));return}
+  inp.value='';
+  document.getElementById('sendBtn').disabled=true;
+  addMsg('user',q);
+  chatHistory.push({role:'user',content:q});
+
+  const docText=await getDocText();
+  const context=docText.length>50?'\n\n'+(lang==='es'?'DOC:\n':'DOC:\n')+docText.substring(0,4000):'';
+  const projectInfo=[document.getElementById('rfpName').value,document.getElementById('rfpReqs').value].filter(Boolean).join('\n');
+
+  const sys=lang==='es'
+    ?'Eres BidMaster AI, experto en licitaciones públicas y privadas en España (LCSP 2017, PLACSP) y LATAM. Responde en español, conciso y práctico (máx 3 párrafos). Usa el contexto del documento si está disponible.'
+    :'You are BidMaster AI, expert in public and private tenders in Spain and LATAM. Respond in English, concise and practical (max 3 paragraphs). Use document context if available.';
+
+  const msgs=[{role:'system',content:sys},...chatHistory.slice(-6)];
+  if(context||projectInfo){
+    msgs[msgs.length-1]={...msgs[msgs.length-1],content:q+(projectInfo?'\n\nPROJECT:\n'+projectInfo:'')+(context)};
+  }
+
+  try{
+    const reply=await callOpenAI(msgs,800);
+    chatHistory.push({role:'assistant',content:reply});
+    addMsg('ai',reply);
+  }catch(e){addMsg('ai','⚠ '+e.message)}
+  document.getElementById('sendBtn').disabled=false;
+}
+
+function addMsg(role,text){
+  const log=document.getElementById('chatLog');
+  const d=document.createElement('div');
+  d.className='msg '+role;
+  d.innerHTML=`<div class="av">${role==='ai'?'🏆':'U'}</div><div class="bub">${text.replace(/\n/g,'<br>')}</div>`;
+  log.appendChild(d);
+  log.scrollTop=log.scrollHeight;
+}
+
+function chatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}}
+
+function ask(q){
+  document.getElementById('chatIn').value=q;
+  document.querySelector('[data-p="chat"]').click();
+  sendChat();
+}
+
+/* ═══════ HELPERS ═══════ */
+function setOverlay(on,t1='',t2=''){
+  document.getElementById('overlay').classList.toggle('on',on);
+  if(t1)document.getElementById('ov-t').textContent=t1;
+  if(t2)document.getElementById('ov-s').textContent=t2;
+  document.getElementById('genBtn').disabled=on;
+}
+
+function toast(msg,dur=2500){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('on');
+  setTimeout(()=>el.classList.remove('on'),dur);
+}
+</script>
+</body>
+</html>
